@@ -34,8 +34,13 @@ export default function IntroAnimation({ onComplete }: { onComplete: () => void 
   const explosionStartRef = useRef<number>(0)
   const explosionFiredRef = useRef(false)
   const stageRef = useRef<'rocket' | 'explosion' | 'text' | 'fade'>('rocket')
-  const [stage, setStage] = useState<'rocket' | 'explosion' | 'text' | 'fade'>('rocket')
-  const [overlayVisible, setOverlayVisible] = useState(true)
+  const [reducedMotion] = useState(() =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+  const [stage, setStage] = useState<'rocket' | 'explosion' | 'text' | 'fade'>(
+    reducedMotion ? 'fade' : 'rocket'
+  )
+  const [overlayVisible, setOverlayVisible] = useState(!reducedMotion)
 
   // Keep stageRef in sync so the animation loop always reads current stage
   useEffect(() => {
@@ -43,11 +48,7 @@ export default function IntroAnimation({ onComplete }: { onComplete: () => void 
   }, [stage])
 
   useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
-
-    if (mq.matches) {
-      setOverlayVisible(false)
-      setStage('fade')
+    if (reducedMotion) {
       onComplete()
       return
     }
@@ -66,7 +67,7 @@ export default function IntroAnimation({ onComplete }: { onComplete: () => void 
       clearTimeout(t3)
       clearTimeout(t4)
     }
-  }, [onComplete])
+  }, [onComplete, reducedMotion])
 
   // Canvas animation loop — runs once for the component lifetime
   useEffect(() => {
